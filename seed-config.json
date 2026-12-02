@@ -1,0 +1,1014 @@
+{
+ "schema": 1,
+ "project": "Burapa Power Plant",
+ "source": "L3 Schedule BPP-GEN-O-SY-0001 Rev I (30 Oct 2026); Plot Plan BPP-YOO-O-IA-0250",
+ "plan": {
+  "title": "Plot Plan BPP-YOO-O-IA-0250",
+  "width": 1600,
+  "height": 701,
+  "file": "plotplan-dark.jpg"
+ },
+ "admins": [],
+ "zones": [
+  {
+   "id": "z01",
+   "name": "Turbine Building",
+   "polys": [
+    [
+     [
+      842,
+      318
+     ],
+     [
+      1015,
+      318
+     ],
+     [
+      1015,
+      462
+     ],
+     [
+      842,
+      462
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z02",
+   "name": "HRSG",
+   "polys": [
+    [
+     [
+      650,
+      318
+     ],
+     [
+      840,
+      318
+     ],
+     [
+      840,
+      470
+     ],
+     [
+      800,
+      470
+     ],
+     [
+      800,
+      565
+     ],
+     [
+      650,
+      565
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z03",
+   "name": "Transformer / CCB",
+   "polys": [
+    [
+     [
+      842,
+      464
+     ],
+     [
+      1140,
+      464
+     ],
+     [
+      1140,
+      578
+     ],
+     [
+      800,
+      578
+     ],
+     [
+      800,
+      472
+     ],
+     [
+      842,
+      472
+     ]
+    ],
+    [
+     [
+      985,
+      612
+     ],
+     [
+      1135,
+      612
+     ],
+     [
+      1135,
+      698
+     ],
+     [
+      985,
+      698
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z04",
+   "name": "GIS (Sinohydro)",
+   "polys": [
+    [
+     [
+      640,
+      585
+     ],
+     [
+      945,
+      585
+     ],
+     [
+      945,
+      700
+     ],
+     [
+      640,
+      700
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z05",
+   "name": "Cooling Tower",
+   "polys": [
+    [
+     [
+      1060,
+      318
+     ],
+     [
+      1522,
+      318
+     ],
+     [
+      1522,
+      452
+     ],
+     [
+      1145,
+      452
+     ],
+     [
+      1145,
+      462
+     ],
+     [
+      1060,
+      462
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z06",
+   "name": "Water Treatment Plant",
+   "polys": [
+    [
+     [
+      950,
+      40
+     ],
+     [
+      1195,
+      40
+     ],
+     [
+      1195,
+      302
+     ],
+     [
+      950,
+      302
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z07",
+   "name": "Gas Station",
+   "polys": [
+    [
+     [
+      488,
+      42
+     ],
+     [
+      640,
+      42
+     ],
+     [
+      640,
+      322
+     ],
+     [
+      488,
+      322
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z08",
+   "name": "Fuel Oil",
+   "polys": [
+    [
+     [
+      642,
+      40
+     ],
+     [
+      946,
+      40
+     ],
+     [
+      946,
+      302
+     ],
+     [
+      642,
+      302
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z09",
+   "name": "Ponds & U/G Networks",
+   "polys": [
+    [
+     [
+      22,
+      50
+     ],
+     [
+      478,
+      50
+     ],
+     [
+      478,
+      312
+     ],
+     [
+      22,
+      312
+     ]
+    ],
+    [
+     [
+      1205,
+      56
+     ],
+     [
+      1478,
+      56
+     ],
+     [
+      1478,
+      296
+     ],
+     [
+      1205,
+      296
+     ]
+    ],
+    [
+     [
+      1148,
+      456
+     ],
+     [
+      1522,
+      456
+     ],
+     [
+      1522,
+      570
+     ],
+     [
+      1148,
+      570
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z10",
+   "name": "Buildings",
+   "polys": [
+    [
+     [
+      528,
+      352
+     ],
+     [
+      640,
+      352
+     ],
+     [
+      640,
+      580
+     ],
+     [
+      620,
+      580
+     ],
+     [
+      620,
+      662
+     ],
+     [
+      528,
+      662
+     ]
+    ],
+    [
+     [
+      1528,
+      368
+     ],
+     [
+      1600,
+      368
+     ],
+     [
+      1600,
+      662
+     ],
+     [
+      1528,
+      662
+     ]
+    ]
+   ],
+   "archived": false
+  },
+  {
+   "id": "z11",
+   "name": "Roads & Site Works",
+   "polys": [],
+   "archived": false
+  },
+  {
+   "id": "z12",
+   "name": "General & Temporary Works",
+   "polys": [],
+   "archived": false
+  }
+ ],
+ "structures": [
+  {
+   "id": "s0101",
+   "name": "GT & GTG & ST Foundation",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0102",
+   "name": "GT & GTG & ST Building",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0103",
+   "name": "Gas Turbine Natural Gas System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0104",
+   "name": "Gas Turbine Fuel Oil System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0105",
+   "name": "Gas Turbine Purge System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0106",
+   "name": "Gas Turbine Lube and Lift Oil System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0107",
+   "name": "GT Compressor Water Wash System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0108",
+   "name": "Gas Turbine Air Intake System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0109",
+   "name": "Gas Turbine CO2 Fire Fighting System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0110",
+   "name": "Gas Turbine Drain System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0111",
+   "name": "Gas Turbine Ventilation System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0112",
+   "name": "Gas Turbine Cooling Air System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0113",
+   "name": "GTG H2 & CO2 System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0114",
+   "name": "GTG Seal Oil System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0115",
+   "name": "GTG Stator Cooling Water System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0116",
+   "name": "Condenser",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0117",
+   "name": "Condenser Vacuum Pump",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0118",
+   "name": "Condensate Water System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0119",
+   "name": "Closed Cooling Water System",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0120",
+   "name": "Electrical Package for Turbine",
+   "zoneId": "z01",
+   "archived": false
+  },
+  {
+   "id": "s0201",
+   "name": "HRSG and Main Stack",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0202",
+   "name": "HRSG Blowdown Tank",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0203",
+   "name": "Feed Water System",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0204",
+   "name": "HRSG Chemical and Dosing",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0205",
+   "name": "HRSG Steam Water Analysis System",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0206",
+   "name": "HRSG CEMS",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0207",
+   "name": "Air Compressor Building",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0208",
+   "name": "Auxiliary Boiler Shed",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0209",
+   "name": "Electrical Package for HRSG",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0210",
+   "name": "Main Rack",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0211",
+   "name": "GT Fuel Gas Heater",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0212",
+   "name": "Ammonia Vaporizer, Control & Pumps",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0213",
+   "name": "Gas Store (H2/CO2/N2)",
+   "zoneId": "z02",
+   "archived": false
+  },
+  {
+   "id": "s0301",
+   "name": "Step-Up Transformer",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0302",
+   "name": "UAT Transformer",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0303",
+   "name": "SFC Transformer",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0304",
+   "name": "Excitation Transformer",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0305",
+   "name": "GEN. Exc & GEN. SFC Package",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0306",
+   "name": "GCB",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0307",
+   "name": "IPB & NSPB",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0308",
+   "name": "Transformer Accident Oil Pit",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0309",
+   "name": "Central Control Building",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0310",
+   "name": "Emergency Diesel Generator",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0311",
+   "name": "Earthing Grid",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0312",
+   "name": "Lightning Protection",
+   "zoneId": "z03",
+   "archived": false
+  },
+  {
+   "id": "s0401",
+   "name": "GIS Building",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0402",
+   "name": "GIS Control Building",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0403",
+   "name": "GIS Cable Trench",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0404",
+   "name": "500kV Take-Off Structure Foundation",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0405",
+   "name": "GIB Foundation",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0406",
+   "name": "Surge Arrester Foundation",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0407",
+   "name": "GIS Fire Protection",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0408",
+   "name": "GIS HVAC",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0409",
+   "name": "GIS Ancillary Works",
+   "zoneId": "z04",
+   "archived": false
+  },
+  {
+   "id": "s0501",
+   "name": "Cooling Tower",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0502",
+   "name": "Circulating Water Pump",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0503",
+   "name": "Closed Cooling Cooler",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0504",
+   "name": "Cooling Water Discharge Pump",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0505",
+   "name": "Auxiliary Cooling Water Pump",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0506",
+   "name": "Sewage Treatment System",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0507",
+   "name": "Oily Waste Water Treatment System",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0508",
+   "name": "CW Chemical Dosing",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0509",
+   "name": "Sodium Hypochlorite Dosing",
+   "zoneId": "z05",
+   "archived": false
+  },
+  {
+   "id": "s0601",
+   "name": "Water Treatment Building",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0602",
+   "name": "Water Treatment Equipment",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0603",
+   "name": "Demineralized Water Tank",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0604",
+   "name": "Service Water System",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0605",
+   "name": "Service Water Tank",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0606",
+   "name": "Fire Water System",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0607",
+   "name": "F/F Pump Skid & Sunshade",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0608",
+   "name": "Potable Water System",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0609",
+   "name": "Potable Water Tank",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0610",
+   "name": "Electrical Package for WTP",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0611",
+   "name": "Liquid Material Storage",
+   "zoneId": "z06",
+   "archived": false
+  },
+  {
+   "id": "s0701",
+   "name": "Fuel Gas Treatment System",
+   "zoneId": "z07",
+   "archived": false
+  },
+  {
+   "id": "s0702",
+   "name": "Fuel Gas Compressor",
+   "zoneId": "z07",
+   "archived": false
+  },
+  {
+   "id": "s0703",
+   "name": "Ammonia Tank",
+   "zoneId": "z07",
+   "archived": false
+  },
+  {
+   "id": "s0704",
+   "name": "SCR Ammonia Unloading & Transfer Pumps",
+   "zoneId": "z07",
+   "archived": false
+  },
+  {
+   "id": "s0801",
+   "name": "Fuel Oil Tank",
+   "zoneId": "z08",
+   "archived": false
+  },
+  {
+   "id": "s0802",
+   "name": "Fuel Oil Forwarding Pumps",
+   "zoneId": "z08",
+   "archived": false
+  },
+  {
+   "id": "s0803",
+   "name": "Fuel Oil Unloading",
+   "zoneId": "z08",
+   "archived": false
+  },
+  {
+   "id": "s0804",
+   "name": "Fuel Oil Foam Skid",
+   "zoneId": "z08",
+   "archived": false
+  },
+  {
+   "id": "s0805",
+   "name": "Fuel Oil & GRMS Electrical Package",
+   "zoneId": "z08",
+   "archived": false
+  },
+  {
+   "id": "s0901",
+   "name": "Raw Water Pond",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0902",
+   "name": "Storm Water Discharge and Pond",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0903",
+   "name": "Waste Water Holding Ponds",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0904",
+   "name": "Cooling Water Holding Pond-1",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0905",
+   "name": "Cooling Water Holding Pond-2",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0906",
+   "name": "Sanitary System",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0907",
+   "name": "Fire Fighting Network",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s0908",
+   "name": "Pipe / Cable Trench",
+   "zoneId": "z09",
+   "archived": false
+  },
+  {
+   "id": "s1001",
+   "name": "Administration Building",
+   "zoneId": "z10",
+   "archived": false
+  },
+  {
+   "id": "s1002",
+   "name": "Workshop and Store Building",
+   "zoneId": "z10",
+   "archived": false
+  },
+  {
+   "id": "s1003",
+   "name": "Main Gate House",
+   "zoneId": "z10",
+   "archived": false
+  },
+  {
+   "id": "s1004",
+   "name": "Second Gate House",
+   "zoneId": "z10",
+   "archived": false
+  },
+  {
+   "id": "s1101",
+   "name": "Plant Road",
+   "zoneId": "z11",
+   "archived": false
+  },
+  {
+   "id": "s1102",
+   "name": "Paving",
+   "zoneId": "z11",
+   "archived": false
+  },
+  {
+   "id": "s1103",
+   "name": "Wall, Fence and Gate",
+   "zoneId": "z11",
+   "archived": false
+  },
+  {
+   "id": "s1104",
+   "name": "Car Parking (O&M)",
+   "zoneId": "z11",
+   "archived": false
+  },
+  {
+   "id": "s1105",
+   "name": "Landscaping",
+   "zoneId": "z11",
+   "archived": false
+  },
+  {
+   "id": "s1201",
+   "name": "Trial Pile",
+   "zoneId": "z12",
+   "archived": false
+  },
+  {
+   "id": "s1202",
+   "name": "Plant & Substation Field Levelling",
+   "zoneId": "z12",
+   "archived": false
+  },
+  {
+   "id": "s1203",
+   "name": "Temporary Facilities – EPC Office & Living",
+   "zoneId": "z12",
+   "archived": false
+  },
+  {
+   "id": "s1204",
+   "name": "Temporary Facilities – EPC Storage",
+   "zoneId": "z12",
+   "archived": false
+  },
+  {
+   "id": "s1205",
+   "name": "Temporary Facilities – Owner Office",
+   "zoneId": "z12",
+   "archived": false
+  }
+ ],
+ "updatedAt": null,
+ "updatedBy": null
+}
