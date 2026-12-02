@@ -60,7 +60,7 @@ export class GraphBackend {
   // Finds the shared "BPP Site Photos" folder from the share link.
   async resolveRoot(force = false) {
     if (this.root && !force) return this.root;
-    if (!this.shareUrl || this.shareUrl.startsWith('PASTE')) throw new Error('The OneDrive folder link is not set in js/config.js');
+    if (!this.shareUrl || this.shareUrl.startsWith('PASTE')) throw new Error('The OneDrive folder link is not set in config.js');
     const it = await this.json(`/shares/${shareId(this.shareUrl)}/driveItem?$select=id,name,webUrl,parentReference,remoteItem`);
     const ref = it.remoteItem || it;
     const driveId = (ref.parentReference && ref.parentReference.driveId) || (it.parentReference && it.parentReference.driveId);

@@ -13,7 +13,7 @@ export const state = {
   configError: null,
   queue: [],           // pending photos (without blobs loaded in views)
   sync: { running: false, done: 0, total: 0, error: null, lastBatch: [] },
-  planUrl: 'assets/plotplan-dark.jpg',
+  planUrl: 'plotplan-dark.jpg',
   settings: Object.assign({ size: 'optimized' }, JSON.parse(localStorage.getItem('bpp.settings') || '{}')),
 };
 export const onChange = fn => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -76,7 +76,7 @@ async function loadPlanImage() {
 
 // First run: upload the starting list (from L3 Rev I) to OneDrive.
 export async function initProject() {
-  const seed = await (await fetch('assets/seed-config.json')).json();
+  const seed = await (await fetch('seed-config.json')).json();
   seed.admins = state.user && !state.backend.demo ? [state.user.email] : [];
   seed.updatedAt = new Date().toISOString(); seed.updatedBy = state.user ? state.user.email : null;
   const etag = await state.backend.writeConfig(seed, null);

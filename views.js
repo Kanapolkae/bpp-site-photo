@@ -54,7 +54,7 @@ export function vSignIn(notConfigured) {
     <p class="note" style="font-size:15px;margin:14px 0 0;max-width:320px">Take photos by structure. They sync to the shared OneDrive folder, sorted by date and time.</p>
   </div>
   <div style="padding:36px 16px 8px;display:flex;flex-direction:column;gap:10px">
-    ${notConfigured ? `<div class="banner warn">This copy of the app is not set up yet. Fill in <span class="mono">js/config.js</span> as the guide shows. You can try demo mode now.</div>` :
+    ${notConfigured ? `<div class="banner warn">This copy of the app is not set up yet. Fill in <span class="mono">config.js</span> as the guide shows. You can try demo mode now.</div>` :
       `<button class="btn" data-act="signin">${icon('user', 20, '#fff', 2)}Sign in with Microsoft</button>`}
     <button class="btn ghost" data-act="demo">Try demo mode</button>
   </div></section>`;
@@ -78,8 +78,8 @@ export function vSetup() {
   const msg = state.configError || 'Unknown error';
   let hint = 'Check your connection and try again.';
   if (/403|denied|access/i.test(msg)) hint = `You do not have access to the shared folder yet. Ask the owner to share "BPP Site Photos" with ${esc(state.user && state.user.email)} as "Can edit".`;
-  if (/link is not set/i.test(msg)) hint = 'Paste the OneDrive folder link into js/config.js (guide step 6).';
-  if (/404|not found|itemNotFound/i.test(msg)) hint = 'The folder link did not work. Check the link in js/config.js, and that the folder is shared with you.';
+  if (/link is not set/i.test(msg)) hint = 'Paste the OneDrive folder link into config.js (guide step 6).';
+  if (/404|not found|itemNotFound/i.test(msg)) hint = 'The folder link did not work. Check the link in config.js, and that the folder is shared with you.';
   return `<section class="screen">${topbar('Cannot open project', '', '', '#/menu')}
     <div style="padding:8px 16px"><div class="banner warn">${esc(msg)}</div><p class="note" style="padding:0 8px">${hint}</p></div>
     <div class="grow"></div><div style="padding:0 16px;display:flex;flex-direction:column;gap:10px"><button class="btn" data-act="reload">Try again</button><a class="btn ghost" href="#/menu">Settings</a></div></section>`;

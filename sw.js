@@ -1,12 +1,12 @@
 // Offline support: keeps the app files on the phone so it opens without signal.
 // Change VERSION whenever you upload new app files, so phones pick up the update.
-const VERSION = 'bpp-site-photos-v1.0.0';
+const VERSION = 'bpp-site-photos-v1.0.1';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'js/main.js', 'js/views.js', 'js/store.js', 'js/backend.js', 'js/auth.js', 'js/map.js', 'js/image.js', 'js/db.js', 'js/icons.js', 'js/config.js',
-  'vendor/msal-browser.min.js', 'fonts/Geist-Variable.woff2', 'fonts/GeistMono-Regular.woff2',
-  'assets/plotplan-dark.jpg', 'assets/seed-config.json',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'main.js', 'views.js', 'store.js', 'backend.js', 'auth.js', 'map.js', 'image.js', 'db.js', 'icons.js', 'config.js',
+  'msal-browser.min.js', 'Geist-Variable.woff2', 'GeistMono-Regular.woff2',
+  'plotplan-dark.jpg', 'seed-config.json',
+  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
 ];
 
 self.addEventListener('install', e => {

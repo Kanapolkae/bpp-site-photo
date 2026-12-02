@@ -1,5 +1,5 @@
-@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(GeistMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 
 :root{
   --text:#fff; --muted:rgba(255,255,255,.64); --sub:rgba(255,255,255,.44);
