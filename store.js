@@ -1,7 +1,7 @@
 // App state: project config (zones + structures), the offline photo queue, and the sync engine.
 import { db } from './db.js';
 import { ConflictError } from './backend.js';
-import { fileNameFor, safeName } from './image.js';
+import { fileNameFor, safeName, thumb } from './image.js';
 
 const listeners = new Set();
 export const state = {
@@ -101,22 +101,42 @@ export async function editConfig(mutator) {
 }
 
 // ---------- queue ----------
+// The queue list holds only small records (name, time, a ~30 KB preview). Full-size photo bytes live in a
+// separate store and are read one photo at a time during sync, so a long queue does not fill the phone's memory.
+let migrated = false;
+async function migrateOld() {
+  if (migrated) return; migrated = true;
+  for (const it of await db.all('queue')) {
+    if (!it.data && !it.blob) continue;
+    try {
+      const bytes = it.data || await it.blob.arrayBuffer();
+      await db.put('bytes', bytes, it.id);
+      if (!it.thumb) { try { it.thumb = await (await thumb(new Blob([bytes], { type: 'image/jpeg' }))).arrayBuffer(); } catch (e) { /* no preview */ } }
+      it.size = bytes.byteLength;
+    } catch (e) { it.error = 'unreadable'; }
+    delete it.data; delete it.blob;
+    await db.put('queue', it);
+  }
+}
 export async function refreshQueue() {
+  await migrateOld();
   const all = await db.all('queue');
   state.queue = all.sort((a, b) => a.takenAt - b.takenAt);
   emit();
 }
 export const pendingFor = sid => state.queue.filter(q => q.sid === sid);
 
-// iPhone: Blobs kept in IndexedDB can become unreadable after the app restarts (WebKit bug),
-// so photos are stored as plain bytes (ArrayBuffer) and turned back into a Blob when needed.
-export const photoBlob = it => it.blob || new Blob([it.data], { type: it.type || 'image/jpeg' });
+// Preview image for the screens (small). Full bytes are only read for upload.
+export const photoBlob = it => it.thumb ? new Blob([it.thumb], { type: 'image/jpeg' }) : (it.blob || new Blob([it.data || new ArrayBuffer(0)], { type: 'image/jpeg' }));
 
 export async function addPhoto(sid, blob, takenAt, source) {
   const s = structById(sid);
+  const id = crypto.randomUUID();
   const data = await blob.arrayBuffer();
+  let tb = null; try { tb = await (await thumb(blob)).arrayBuffer(); } catch (e) { /* no preview */ }
+  await db.put('bytes', data, id);
   const item = {
-    id: crypto.randomUUID(), sid, data, type: blob.type || 'image/jpeg', size: data.byteLength, takenAt: +takenAt, source, addedAt: Date.now(),
+    id, sid, thumb: tb, size: data.byteLength, takenAt: +takenAt, source, addedAt: Date.now(),
     name: fileNameFor(takenAt), fallbackSegs: s ? folderSegs(s) : ['Unassigned', 'Unknown'], attempts: 0, error: null,
   };
   await db.put('queue', item);
@@ -124,56 +144,68 @@ export async function addPhoto(sid, blob, takenAt, source) {
   await refreshQueue();
   return item;
 }
-export async function removePhoto(id) { await db.del('queue', id); await refreshQueue(); }
+export async function removePhoto(id) { await db.del('queue', id); await db.del('bytes', id); await refreshQueue(); }
+export async function clearQueue(sid) {
+  for (const it of state.queue.filter(q => !sid || q.sid === sid)) { await db.del('queue', it.id); await db.del('bytes', it.id); }
+  if (!sid) localStorage.removeItem('bpp.syncRequested');
+  await refreshQueue();
+  if (!state.queue.length) state.sync.error = null;
+}
 
 // ---------- sync ----------
 export async function requestSync() {
   localStorage.setItem('bpp.syncRequested', '1');
   return runSync();
 }
+export function stopSync() {
+  if (!state.sync.running) return;
+  state.sync.cancel = true; state.sync.step = 'Stopping…';
+  if (state.sync.ctl) state.sync.ctl.abort();
+  emit();
+}
+const WORKERS = 2;
 export async function runSync() {
   if (state.sync.running) return;
   await refreshQueue();
-  const items = state.queue.slice();
-  if (!items.length) { localStorage.removeItem('bpp.syncRequested'); return; }
+  const items = state.queue.filter(q => q.error !== 'unreadable');
+  if (!items.length) { if (!state.queue.length) localStorage.removeItem('bpp.syncRequested'); return; }
   if (!navigator.onLine && !state.backend.demo) { state.sync.error = 'No signal. Photos will upload when you are back online.'; emit(); return; }
-  state.sync = { running: true, done: 0, total: items.length, error: null, lastBatch: [], step: 'Starting…', cancel: false };
-  state.backend.onStep = msg => { state.sync.step = msg; emit(); };
+  const ctl = new AbortController();
+  state.sync = { running: true, done: 0, failed: 0, total: items.length, error: null, lastBatch: [], step: 'Starting…', cancel: false, ctl };
+  state.backend.onStep = msg => { if (!state.sync.cancel) { state.sync.step = msg; emit(); } };
+  state.backend.signal = ctl.signal;
   emit();
-  for (const it of items) {
-    if (state.sync.cancel) { state.sync.error = 'Sync stopped. Photos are still on this phone.'; break; }
+  let next = 0; let netFails = 0;
+  const one = async it => {
     const s = structById(it.sid);
     const segs = s && !s.archived ? folderSegs(s) : it.fallbackSegs;
+    const rec0 = await db.get('queue', it.id); if (!rec0) return;
     try {
-      const full = await db.get('queue', it.id);
-      if (!full) continue;
-      let bytes;
-      try { bytes = full.data || await full.blob.arrayBuffer(); }
-      catch (e) {
-        full.error = 'unreadable'; await db.put('queue', full);
-        state.sync.error = 'Some photos taken with the old app version cannot be read on this phone (iPhone storage bug). Delete them and add them again.';
-        continue;
-      }
-      const uncertain = full.attempts > 0;
-      full.attempts += 1; await db.put('queue', full);
-      await state.backend.upload(segs, full.name, bytes, full.takenAt, uncertain);
-      await db.del('queue', it.id);
-      const rec = { id: it.id, sid: it.sid, segs, name: full.name, takenAt: full.takenAt, doneAt: Date.now() };
+      const bytes = await db.get('bytes', it.id);
+      if (!bytes) { rec0.error = 'unreadable'; await db.put('queue', rec0); return; }
+      const uncertain = rec0.attempts > 0;
+      rec0.attempts += 1; rec0.error = null; await db.put('queue', rec0);
+      await state.backend.upload(segs, rec0.name, bytes, rec0.takenAt, uncertain);
+      await db.del('queue', it.id); await db.del('bytes', it.id);
+      const rec = { id: it.id, sid: it.sid, segs, name: rec0.name, takenAt: rec0.takenAt, doneAt: Date.now() };
       await db.put('history', rec);
-      state.sync.lastBatch.push(rec);
-      state.sync.done += 1;
+      state.sync.lastBatch.push(rec); state.sync.done += 1; netFails = 0;
     } catch (e) {
-      const full = await db.get('queue', it.id);
-      if (full) { full.error = e.message; await db.put('queue', full); }
-      const where = state.sync.step ? ` (while: ${state.sync.step})` : '';
-      state.sync.error = (e.status === 0 ? 'Connection problem: ' : 'Upload failed: ') + e.message + where;
+      if (state.sync.cancel) return;
+      rec0.error = e.message; await db.put('queue', rec0);
+      state.sync.failed += 1;
+      state.sync.error = (e.status === 0 ? 'Connection problem: ' : 'Upload failed: ') + e.message;
       console.error('Sync failed', e);
-      if (e.status === 0 || e.status === 401 || e.status === 403 || e.status === 404) break;
+      if (e.status === 0) netFails += 1;
+      if (e.status === 401 || e.status === 403 || e.status === 404 || netFails >= 3) state.sync.cancel = true; // no point going on
     }
     emit();
-  }
-  state.sync.running = false; state.sync.step = '';
-  state.backend.onStep = null;
+  };
+  const worker = async () => { while (!state.sync.cancel && next < items.length) await one(items[next++]); };
+  await Promise.all(Array.from({ length: WORKERS }, worker));
+  if (state.sync.cancel && !state.sync.error) state.sync.error = 'Sync stopped. The rest of the photos are still on this phone.';
+  state.sync.running = false; state.sync.step = ''; state.sync.ctl = null;
+  state.backend.onStep = null; state.backend.signal = null;
   await refreshQueue();
   if (!state.queue.length) localStorage.removeItem('bpp.syncRequested');
   pruneHistory();

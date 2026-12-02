@@ -16,11 +16,15 @@ export class HttpError extends Error { constructor(status, msg) { super(msg); th
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Every network call gets a time limit, so a stalled request shows an error instead of hanging forever.
-async function timedFetch(url, opts, ms) {
+async function timedFetch(url, opts, ms, ext) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  const onStop = () => ctl.abort(); if (ext) { if (ext.aborted) ctl.abort(); else ext.addEventListener('abort', onStop); }
   try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
-  catch (e) { throw new HttpError(0, e.name === 'AbortError' ? `No answer from OneDrive after ${Math.round(ms / 1000)} s` : `No connection (${e.name}: ${e.message})`); }
-  finally { clearTimeout(t); }
+  catch (e) {
+    if (ext && ext.aborted) throw new HttpError(-1, 'Stopped');
+    throw new HttpError(0, e.name === 'AbortError' ? `No answer from OneDrive after ${Math.round(ms / 1000)} s` : `No connection (${e.name}: ${e.message})`);
+  }
+  finally { clearTimeout(t); if (ext) ext.removeEventListener('abort', onStop); }
 }
 function withTimeout(p, ms, msg) {
   let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new HttpError(0, msg)), ms); })]).finally(() => clearTimeout(t));
@@ -51,7 +55,7 @@ export class GraphBackend {
     const token = await withTimeout(getToken(), 30000, 'Sign-in token took too long. Close and reopen the app.');
     const url = path.startsWith('http') ? path : G + path;
     const headers = Object.assign({ Authorization: 'Bearer ' + token }, opts.headers || {});
-    const res = await timedFetch(url, Object.assign({}, opts, { headers }), opts.timeout || 30000);
+    const res = await timedFetch(url, Object.assign({}, opts, { headers }), opts.timeout || 30000, this.signal);
     if ((res.status === 429 || res.status >= 500) && tries < 4) {
       const wait = (+res.headers.get('Retry-After') || 2 ** tries) * 1000;
       await sleep(Math.min(wait, 30000));
@@ -178,7 +182,7 @@ export class GraphBackend {
     for (let start = 0; start < size; start += CHUNK) {
       const end = Math.min(start + CHUNK, size);
       this.step(size > CHUNK ? `Uploading ${name} (${(end / 1048576).toFixed(1)} of ${mb} MB)…` : `Uploading ${name} (${mb} MB)…`);
-      const r = await timedFetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${start}-${end - 1}/${size}` }, body: bytes.slice(start, end) }, 180000);
+      const r = await timedFetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${start}-${end - 1}/${size}` }, body: bytes.slice(start, end) }, 180000, this.signal);
       if (!r.ok) {
         let msg = 'HTTP ' + r.status; try { const j = await r.json(); msg += ' ' + ((j.error && j.error.message) || ''); } catch (e) { /* */ }
         throw new HttpError(r.status, 'Upload failed: ' + msg);
@@ -228,6 +232,7 @@ export class DemoBackend {
   async writePlan() {}
   async upload(segs, name, bytes) {
     await sleep(350 + Math.random() * 400);
+    if (this.signal && this.signal.aborted) throw new HttpError(-1, 'Stopped');
     const rec = { id: crypto.randomUUID(), path: [...segs, name].join(' / '), size: bytes.byteLength };
     await db.put('kv', rec, 'demo-last-upload');
     return rec;

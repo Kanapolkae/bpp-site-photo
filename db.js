@@ -1,6 +1,6 @@
 // Small IndexedDB wrapper. Stores the offline photo queue and sync history on the phone.
 const DB_NAME = 'bpp-site-photos';
-const DB_VER = 1;
+const DB_VER = 2;
 let dbp = null;
 
 function open() {
@@ -12,6 +12,7 @@ function open() {
       if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('history')) db.createObjectStore('history', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if (!db.objectStoreNames.contains('bytes')) db.createObjectStore('bytes'); // full-size photo bytes, read one at a time
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

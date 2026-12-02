@@ -174,13 +174,14 @@ export function vReview(sid) {
       <a class="ph add" href="#/camera/${sid}" aria-label="Take more photos">${icon('cam', 22, 'rgba(255,255,255,.64)')}Camera</a>
       <button class="ph add" data-act="pick" data-sid="${sid}" aria-label="Add from library">${icon('gal', 22, 'rgba(255,255,255,.64)')}Library</button>
     </div>
+    ${items.length > 1 && !state.sync.running ? `<div style="padding:14px 16px 0;text-align:right"><button class="btn small danger" style="height:38px;padding:0 14px" data-act="clearsid" data-sid="${sid}">Delete all ${items.length}</button></div>` : ''}
     <div class="grow" style="min-height:20px"></div>
     <div class="card"><div style="padding:16px 18px;display:flex;gap:12px;align-items:flex-start">${icon('folder', 20, '#4C8DFF')}
       <div style="flex:1;min-width:0"><div class="note">Saves to OneDrive</div><div style="font-size:15px;font-weight:500;line-height:1.45;margin-top:3px">BPP Site Photos / ${esc(segs[0])} / ${esc(segs[1])}</div></div></div></div>
     <div style="padding:14px 16px 0">
       <button class="btn" data-act="sync" ${all ? '' : 'disabled'}>${icon('sync', 22, '#fff', 2)}Sync ${plural(all, 'photo')}</button>
       <p class="note" style="text-align:center;margin:12px 0 0">${others ? `Includes ${plural(others, 'photo')} from other structures. ` : ''}No signal? Tap anyway. Photos wait on the phone and upload when you are back online.</p>
-    </div></section>`;
+    </div>${sheetHtml()}</section>`;
 }
 
 export function vQueue() {
@@ -189,11 +190,15 @@ export function vQueue() {
     const s = structById(sid); const err = its.filter(i => i.error).length;
     return `<a class="rowlink" href="#/review/${sid}"><span class="num">${its.length}</span><span class="name">${esc(s ? s.name : its[0].fallbackSegs[1])}<span style="display:block;font-size:13px;color:${err ? '#FCA5A5' : 'rgba(255,255,255,.64)'};font-weight:400">${err ? plural(err, 'photo') + ' failed last time · ' : ''}${esc(s ? (zoneById(s.zoneId) || {}).name : its[0].fallbackSegs[0])}</span></span>${icon('chev', 18, 'rgba(255,255,255,.44)')}</a>`;
   }).join('');
-  return `<section class="screen">${topbar('Sync queue', state.queue.length ? plural(state.queue.length, 'photo') + ' on this phone' : 'Nothing waiting')}
-    ${state.sync.error ? `<div class="banner warn">${esc(state.sync.error)}</div>` : ''}
+  const sy = state.sync;
+  return `<section class="screen">${topbar('Sync queue', state.queue.length ? plural(state.queue.length, 'photo') + ' on this phone' : 'Nothing waiting',
+    state.queue.length && !sy.running ? `<button class="btn small danger" style="height:40px;padding:0 14px" data-act="clearall">Delete all</button>` : '')}
+    ${sy.running ? `<div class="banner">Syncing · ${sy.done} of ${sy.total} done${sy.step ? '<br><span style="color:rgba(255,255,255,.64)">' + esc(sy.step) + '</span>' : ''}</div>` : ''}
+    ${!sy.running && sy.error ? `<div class="banner warn">${esc(sy.error)}</div>` : ''}
     ${rows ? `<div class="card">${rows}</div>` : `<div class="empty" style="padding-top:60px">${icon('check', 36, '#4C8DFF', 2)}<p>All photos are in OneDrive.</p></div>`}
     <div class="grow"></div>
-    ${state.queue.length ? `<div style="padding:16px 16px 0"><button class="btn" data-act="sync">${icon('sync', 22, '#fff', 2)}Sync ${plural(state.queue.length, 'photo')}</button></div>` : ''}
+    ${state.queue.length ? `<div style="padding:16px 16px 0">${sy.running ? `<button class="btn ghost" data-act="stopsync" ${sy.cancel ? 'disabled' : ''}>Stop sync now</button>` : `<button class="btn" data-act="sync">${icon('sync', 22, '#fff', 2)}Sync ${plural(state.queue.length, 'photo')}</button>`}</div>` : ''}
+    ${sheetHtml()}
   </section>`;
 }
 
@@ -203,11 +208,11 @@ export function vDone() {
     const pct = sy.total ? Math.round(sy.done / sy.total * 100) : 0;
     return `<section class="screen"><div class="grow center" style="justify-content:center;padding:0 32px">
       <div class="spin" style="width:40px;height:40px;border-width:3px"></div>
-      <div style="font-size:24px;font-weight:600;letter-spacing:-.4px">Syncing ${sy.done + 1 > sy.total ? sy.total : sy.done + 1} of ${sy.total}</div>
+      <div style="font-size:24px;font-weight:600;letter-spacing:-.4px">${sy.cancel ? 'Stopping…' : `Synced ${sy.done} of ${sy.total}`}</div>
       <div class="bar" style="width:100%"><i style="width:${pct}%"></i></div>
-      <p class="note" style="min-height:42px">${esc(sy.step || '')}</p>
+      <p class="note" style="min-height:42px">${esc(sy.step || '')}${sy.failed ? `<br><span style="color:#FCA5A5">${sy.failed} failed · will stay in the queue</span>` : ''}</p>
       <p class="note">You can leave this screen. Keep the app open until it finishes.</p></div>
-      <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-act="stopsync">Stop sync</button><a class="btn ghost" href="#/">Back to home</a></div></section>`;
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-act="stopsync" ${sy.cancel ? 'disabled' : ''}>Stop sync now</button><a class="btn ghost" href="#/">Back to home</a></div></section>`;
   }
   const batch = sy.lastBatch || [];
   const groups = {}; batch.forEach(r => { const k = r.segs.join(' / '); (groups[k] = groups[k] || []).push(r); });
