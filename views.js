@@ -167,7 +167,7 @@ export function vReview(sid) {
   const items = pendingFor(sid); const all = state.queue.length; const others = all - items.length;
   const tiles = items.map(it => `<div class="ph" style="background-image:url(${thumbUrl(it)})">
       <button class="x" data-act="rm" data-id="${it.id}" aria-label="Remove photo">${icon('x', 13, '#fff', 2.2)}</button>
-      <span class="t">${shortTime(it.takenAt)}</span>${it.error ? '<span class="err">Not uploaded yet</span>' : ''}</div>`).join('');
+      <span class="t">${shortTime(it.takenAt)}</span>${it.error ? `<span class="err">${it.error === 'unreadable' ? 'Unreadable · delete and re-add' : 'Not uploaded yet'}</span>` : ''}</div>`).join('');
   const segs = folderSegs(s);
   return `<section class="screen">${topbar(s.name, `${esc((zoneById(s.zoneId) || {}).name || '')} · ${plural(items.length, 'photo')}`, '', `#/zone/${s.zoneId}`)}
     <div class="grid3">${tiles}

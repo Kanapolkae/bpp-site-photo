@@ -8,7 +8,6 @@ import { safeName } from './image.js';
 const G = 'https://graph.microsoft.com/v1.0';
 const APP_DIR = '_app';
 const CONFIG_FILE = 'config.json';
-const SIMPLE_MAX = 4 * 1024 * 1024 - 1024;
 const CHUNK = 320 * 1024 * 16; // 5 MiB, a multiple of 320 KiB as Graph requires
 
 export class ConflictError extends Error {}
@@ -20,7 +19,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function timedFetch(url, opts, ms) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
-  catch (e) { throw new HttpError(0, e.name === 'AbortError' ? `No answer from OneDrive after ${Math.round(ms / 1000)} s` : 'No connection'); }
+  catch (e) { throw new HttpError(0, e.name === 'AbortError' ? `No answer from OneDrive after ${Math.round(ms / 1000)} s` : `No connection (${e.name}: ${e.message})`); }
   finally { clearTimeout(t); }
 }
 function withTimeout(p, ms, msg) {
@@ -158,42 +157,34 @@ export class GraphBackend {
   }
 
   // Uploads one photo. "uncertain" = a previous try may have finished; check first to avoid a duplicate.
-  async upload(segs, name, blob, takenAt, uncertain) {
+  // Uploads one photo (bytes = ArrayBuffer). "uncertain" = a previous try may have finished; check first to avoid a duplicate.
+  // Always uses an upload session: the session URL needs no auth header, which is the CORS-safe way to send
+  // file bytes from a browser to OneDrive (personal accounts included).
+  async upload(segs, name, bytes, takenAt, uncertain) {
     const folderId = await this.ensureFolder(segs);
-    const mb = (blob.size / 1048576).toFixed(1);
+    const size = bytes.byteLength; const mb = (size / 1048576).toFixed(1);
     if (uncertain) {
       this.step(`Checking if ${name} is already in OneDrive…`);
       const existing = await this.getByPath([...segs, name]);
-      if (existing && existing.size === blob.size) return existing;
+      if (existing && existing.size === size) return existing;
     }
     const when = new Date(takenAt).toISOString();
-    const base = `/drives/${this.root.driveId}/items/${folderId}:/${encodeURIComponent(name)}:`;
-    let item;
-    if (blob.size <= SIMPLE_MAX) {
-      this.step(`Uploading ${name} (${mb} MB)…`);
-      item = await this.json(`${base}/content?@microsoft.graph.conflictBehavior=rename`, {
-        method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob, timeout: 180000,
-      });
-    } else {
-      const s = await this.json(`${base}/createUploadSession`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'rename' } }),
-      });
-      for (let start = 0; start < blob.size; start += CHUNK) {
-        const end = Math.min(start + CHUNK, blob.size);
-        this.step(`Uploading ${name} (${(end / 1048576).toFixed(1)} of ${mb} MB)…`);
-        const r = await timedFetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${start}-${end - 1}/${blob.size}` }, body: blob.slice(start, end) }, 180000);
-        if (!r.ok && r.status !== 202) throw new HttpError(r.status, 'Upload failed');
-        if (r.status === 200 || r.status === 201) item = await r.json();
+    this.step(`Starting upload of ${name}…`);
+    const s = await this.json(`/drives/${this.root.driveId}/items/${folderId}:/${encodeURIComponent(name)}:/createUploadSession`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'rename', fileSystemInfo: { createdDateTime: when, lastModifiedDateTime: when } } }),
+    });
+    let item = null;
+    for (let start = 0; start < size; start += CHUNK) {
+      const end = Math.min(start + CHUNK, size);
+      this.step(size > CHUNK ? `Uploading ${name} (${(end / 1048576).toFixed(1)} of ${mb} MB)…` : `Uploading ${name} (${mb} MB)…`);
+      const r = await timedFetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${start}-${end - 1}/${size}` }, body: bytes.slice(start, end) }, 180000);
+      if (!r.ok) {
+        let msg = 'HTTP ' + r.status; try { const j = await r.json(); msg += ' ' + ((j.error && j.error.message) || ''); } catch (e) { /* */ }
+        throw new HttpError(r.status, 'Upload failed: ' + msg);
       }
+      if (r.status === 200 || r.status === 201) item = await r.json();
     }
-    this.step(`Saving the time taken for ${name}…`);
-    try { // keep the real time the photo was taken
-      await this.json(`/drives/${this.root.driveId}/items/${item.id}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileSystemInfo: { createdDateTime: when, lastModifiedDateTime: when } }),
-      });
-    } catch (e) { /* not critical */ }
     return item;
   }
 
@@ -235,9 +226,9 @@ export class DemoBackend {
   }
   async readPlan() { return null; }
   async writePlan() {}
-  async upload(segs, name, blob) {
+  async upload(segs, name, bytes) {
     await sleep(350 + Math.random() * 400);
-    const rec = { id: crypto.randomUUID(), path: [...segs, name].join(' / '), size: blob.size };
+    const rec = { id: crypto.randomUUID(), path: [...segs, name].join(' / '), size: bytes.byteLength };
     await db.put('kv', rec, 'demo-last-upload');
     return rec;
   }

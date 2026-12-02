@@ -147,9 +147,16 @@ export async function runSync() {
     try {
       const full = await db.get('queue', it.id);
       if (!full) continue;
+      let bytes;
+      try { bytes = full.data || await full.blob.arrayBuffer(); }
+      catch (e) {
+        full.error = 'unreadable'; await db.put('queue', full);
+        state.sync.error = 'Some photos taken with the old app version cannot be read on this phone (iPhone storage bug). Delete them and add them again.';
+        continue;
+      }
       const uncertain = full.attempts > 0;
       full.attempts += 1; await db.put('queue', full);
-      await state.backend.upload(segs, full.name, photoBlob(full), full.takenAt, uncertain);
+      await state.backend.upload(segs, full.name, bytes, full.takenAt, uncertain);
       await db.del('queue', it.id);
       const rec = { id: it.id, sid: it.sid, segs, name: full.name, takenAt: full.takenAt, doneAt: Date.now() };
       await db.put('history', rec);
