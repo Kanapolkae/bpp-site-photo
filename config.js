@@ -9,7 +9,7 @@ export const APP_CONFIG = {
   authority: 'https://login.microsoftonline.com/common',
 
   // Step 2 of the guide: the link to the shared OneDrive folder "BPP Site Photos"
-  shareUrl: 'https://1drv.ms/f/c/64e9c7113f28a646/IgCfZv1GeC5ZTqYkEBeKjQqhAR6IndnPCIomqEFpMTFYcWg?email=kanapol.kae%40egat.co.th&e=YNVTMl',
+  shareUrl: 'https://1drv.ms/f/c/64e9c7113f28a646/IgCfZv1GeC5ZTqYkEBeKjQqhAR6IndnPCIomqEFpMTFYcWgshareUrl: 'https://1drv.ms/f/c/64e9c7113f28a646/IgCfZv1GeC5ZTqYkEBeKjQqhAR6IndnPCIomqEFpMTFYcWg',',
 
   projectName: 'Burapa Power Plant',
 };
