@@ -1,6 +1,6 @@
 // Offline support: keeps the app files on the phone so it opens without signal.
 // Change VERSION whenever you upload new app files, so phones pick up the update.
-const VERSION = 'bpp-site-photos-v1.0.1';
+const VERSION = 'bpp-site-photos-v1.1.0';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'main.js', 'views.js', 'store.js', 'backend.js', 'auth.js', 'map.js', 'image.js', 'db.js', 'icons.js', 'config.js',

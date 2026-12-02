@@ -5,6 +5,7 @@ import {
   state, zones, structures, zoneById, structById, structsInZone, zoneNo, isAdmin, folderSegs, pendingFor,
 } from './store.js';
 import { miniMap } from './map.js';
+import { photoBlob } from './store.js';
 
 export const ui = { q: '', zq: '', aq: '', sheet: null, lastTimes: {}, thumbs: new Map(), zedit: null };
 
@@ -29,7 +30,7 @@ export function ago(t) {
 }
 
 function thumbUrl(item) {
-  if (!ui.thumbs.has(item.id)) ui.thumbs.set(item.id, URL.createObjectURL(item.blob));
+  if (!ui.thumbs.has(item.id)) ui.thumbs.set(item.id, URL.createObjectURL(photoBlob(item)));
   return ui.thumbs.get(item.id);
 }
 
@@ -204,8 +205,9 @@ export function vDone() {
       <div class="spin" style="width:40px;height:40px;border-width:3px"></div>
       <div style="font-size:24px;font-weight:600;letter-spacing:-.4px">Syncing ${sy.done + 1 > sy.total ? sy.total : sy.done + 1} of ${sy.total}</div>
       <div class="bar" style="width:100%"><i style="width:${pct}%"></i></div>
+      <p class="note" style="min-height:42px">${esc(sy.step || '')}</p>
       <p class="note">You can leave this screen. Keep the app open until it finishes.</p></div>
-      <div style="padding:0 16px"><a class="btn ghost" href="#/">Back to home</a></div></section>`;
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-act="stopsync">Stop sync</button><a class="btn ghost" href="#/">Back to home</a></div></section>`;
   }
   const batch = sy.lastBatch || [];
   const groups = {}; batch.forEach(r => { const k = r.segs.join(' / '); (groups[k] = groups[k] || []).push(r); });

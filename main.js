@@ -3,7 +3,7 @@ import { initAuth, signIn, signOut } from './auth.js';
 import { GraphBackend, DemoBackend } from './backend.js';
 import {
   state, onChange, emit, loadConfig, initProject, editConfig, refreshQueue, addPhoto, removePhoto, requestSync, runSync,
-  zones, structById, zoneById, isAdmin, folderSegs, saveSettings, lastPhotoTimes, zoneNo,
+  zones, structById, zoneById, isAdmin, folderSegs, saveSettings, lastPhotoTimes, zoneNo, photoBlob,
 } from './store.js';
 import { readExifDate, shrink, safeName } from './image.js';
 import { PlanMap } from './map.js';
@@ -119,7 +119,7 @@ onChange(() => {
     const done = app.querySelector('.shutterbar .btn'); if (done) done.textContent = n ? `Done (${n})` : 'Done';
     const last = state.queue.filter(q => q.sid === route.arg).pop();
     const th = app.querySelector('.lastthumb');
-    if (th && last) { if (!ui.thumbs.has(last.id)) ui.thumbs.set(last.id, URL.createObjectURL(last.blob)); th.style.backgroundImage = `url(${ui.thumbs.get(last.id)})`; }
+    if (th && last) { if (!ui.thumbs.has(last.id)) ui.thumbs.set(last.id, URL.createObjectURL(photoBlob(last))); th.style.backgroundImage = `url(${ui.thumbs.get(last.id)})`; }
     return;
   }
   render();
@@ -207,6 +207,7 @@ const A = {
   shoot: d => shoot(d.sid),
   rm: async d => { const u = ui.thumbs.get(d.id); if (u) URL.revokeObjectURL(u); ui.thumbs.delete(d.id); await removePhoto(d.id); },
   sync: () => { go('#/done'); requestSync(); },
+  stopsync: () => { state.sync.cancel = true; state.sync.step = 'Stopping after the current photo…'; render(); },
   size: d => { state.settings.size = d.v; saveSettings(); },
   openfolder: async d => {
     try { const url = await state.backend.folderUrl(d.path ? d.path.split('/') : []); if (url) window.open(url, '_blank'); }

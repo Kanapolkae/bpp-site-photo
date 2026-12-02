@@ -15,6 +15,17 @@ export class ConflictError extends Error {}
 export class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Every network call gets a time limit, so a stalled request shows an error instead of hanging forever.
+async function timedFetch(url, opts, ms) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
+  catch (e) { throw new HttpError(0, e.name === 'AbortError' ? `No answer from OneDrive after ${Math.round(ms / 1000)} s` : 'No connection'); }
+  finally { clearTimeout(t); }
+}
+function withTimeout(p, ms, msg) {
+  let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new HttpError(0, msg)), ms); })]).finally(() => clearTimeout(t));
+}
 const encPath = segs => segs.map(s => encodeURIComponent(s)).join('/');
 
 function shareId(url) {
@@ -35,13 +46,13 @@ export class GraphBackend {
     return a ? { name: a.name || a.username, email: (a.username || '').toLowerCase() } : null;
   }
 
+  step(msg) { if (this.onStep) this.onStep(msg); }
+
   async req(path, opts = {}, tries = 0) {
-    const token = await getToken();
+    const token = await withTimeout(getToken(), 30000, 'Sign-in token took too long. Close and reopen the app.');
     const url = path.startsWith('http') ? path : G + path;
     const headers = Object.assign({ Authorization: 'Bearer ' + token }, opts.headers || {});
-    let res;
-    try { res = await fetch(url, Object.assign({}, opts, { headers })); }
-    catch (e) { throw new HttpError(0, 'No connection'); }
+    const res = await timedFetch(url, Object.assign({}, opts, { headers }), opts.timeout || 30000);
     if ((res.status === 429 || res.status >= 500) && tries < 4) {
       const wait = (+res.headers.get('Retry-After') || 2 ** tries) * 1000;
       await sleep(Math.min(wait, 30000));
@@ -60,6 +71,7 @@ export class GraphBackend {
   // Finds the shared "BPP Site Photos" folder from the share link.
   async resolveRoot(force = false) {
     if (this.root && !force) return this.root;
+    this.step('Finding the shared OneDrive folder…');
     if (!this.shareUrl || this.shareUrl.startsWith('PASTE')) throw new Error('The OneDrive folder link is not set in config.js');
     const it = await this.json(`/shares/${shareId(this.shareUrl)}/driveItem?$select=id,name,webUrl,parentReference,remoteItem`);
     const ref = it.remoteItem || it;
@@ -83,8 +95,10 @@ export class GraphBackend {
       sofar.push(seg);
       const key = sofar.join('/');
       if (this.folderIds.has(key)) { parent = this.folderIds.get(key); continue; }
+      this.step(`Checking folder ${sofar.join(' / ')}…`);
       let item = await this.getByPath(sofar);
       if (!item) {
+        this.step(`Creating folder ${sofar.join(' / ')}…`);
         try {
           item = await this.json(`/drives/${this.root.driveId}/items/${parent}/children`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -146,7 +160,9 @@ export class GraphBackend {
   // Uploads one photo. "uncertain" = a previous try may have finished; check first to avoid a duplicate.
   async upload(segs, name, blob, takenAt, uncertain) {
     const folderId = await this.ensureFolder(segs);
+    const mb = (blob.size / 1048576).toFixed(1);
     if (uncertain) {
+      this.step(`Checking if ${name} is already in OneDrive…`);
       const existing = await this.getByPath([...segs, name]);
       if (existing && existing.size === blob.size) return existing;
     }
@@ -154,8 +170,9 @@ export class GraphBackend {
     const base = `/drives/${this.root.driveId}/items/${folderId}:/${encodeURIComponent(name)}:`;
     let item;
     if (blob.size <= SIMPLE_MAX) {
+      this.step(`Uploading ${name} (${mb} MB)…`);
       item = await this.json(`${base}/content?@microsoft.graph.conflictBehavior=rename`, {
-        method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob,
+        method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob, timeout: 180000,
       });
     } else {
       const s = await this.json(`${base}/createUploadSession`, {
@@ -164,11 +181,13 @@ export class GraphBackend {
       });
       for (let start = 0; start < blob.size; start += CHUNK) {
         const end = Math.min(start + CHUNK, blob.size);
-        const r = await fetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${start}-${end - 1}/${blob.size}` }, body: blob.slice(start, end) });
+        this.step(`Uploading ${name} (${(end / 1048576).toFixed(1)} of ${mb} MB)…`);
+        const r = await timedFetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${start}-${end - 1}/${blob.size}` }, body: blob.slice(start, end) }, 180000);
         if (!r.ok && r.status !== 202) throw new HttpError(r.status, 'Upload failed');
         if (r.status === 200 || r.status === 201) item = await r.json();
       }
     }
+    this.step(`Saving the time taken for ${name}…`);
     try { // keep the real time the photo was taken
       await this.json(`/drives/${this.root.driveId}/items/${item.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },

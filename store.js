@@ -12,7 +12,7 @@ export const state = {
   configStatus: 'loading', // loading | ok | missing | offline | error
   configError: null,
   queue: [],           // pending photos (without blobs loaded in views)
-  sync: { running: false, done: 0, total: 0, error: null, lastBatch: [] },
+  sync: { running: false, done: 0, total: 0, error: null, lastBatch: [], step: '', cancel: false },
   planUrl: 'plotplan-dark.jpg',
   settings: Object.assign({ size: 'optimized' }, JSON.parse(localStorage.getItem('bpp.settings') || '{}')),
 };
@@ -108,10 +108,15 @@ export async function refreshQueue() {
 }
 export const pendingFor = sid => state.queue.filter(q => q.sid === sid);
 
+// iPhone: Blobs kept in IndexedDB can become unreadable after the app restarts (WebKit bug),
+// so photos are stored as plain bytes (ArrayBuffer) and turned back into a Blob when needed.
+export const photoBlob = it => it.blob || new Blob([it.data], { type: it.type || 'image/jpeg' });
+
 export async function addPhoto(sid, blob, takenAt, source) {
   const s = structById(sid);
+  const data = await blob.arrayBuffer();
   const item = {
-    id: crypto.randomUUID(), sid, blob, takenAt: +takenAt, source, addedAt: Date.now(),
+    id: crypto.randomUUID(), sid, data, type: blob.type || 'image/jpeg', size: data.byteLength, takenAt: +takenAt, source, addedAt: Date.now(),
     name: fileNameFor(takenAt), fallbackSegs: s ? folderSegs(s) : ['Unassigned', 'Unknown'], attempts: 0, error: null,
   };
   await db.put('queue', item);
@@ -132,9 +137,11 @@ export async function runSync() {
   const items = state.queue.slice();
   if (!items.length) { localStorage.removeItem('bpp.syncRequested'); return; }
   if (!navigator.onLine && !state.backend.demo) { state.sync.error = 'No signal. Photos will upload when you are back online.'; emit(); return; }
-  state.sync = { running: true, done: 0, total: items.length, error: null, lastBatch: [] };
+  state.sync = { running: true, done: 0, total: items.length, error: null, lastBatch: [], step: 'Starting…', cancel: false };
+  state.backend.onStep = msg => { state.sync.step = msg; emit(); };
   emit();
   for (const it of items) {
+    if (state.sync.cancel) { state.sync.error = 'Sync stopped. Photos are still on this phone.'; break; }
     const s = structById(it.sid);
     const segs = s && !s.archived ? folderSegs(s) : it.fallbackSegs;
     try {
@@ -142,7 +149,7 @@ export async function runSync() {
       if (!full) continue;
       const uncertain = full.attempts > 0;
       full.attempts += 1; await db.put('queue', full);
-      await state.backend.upload(segs, full.name, full.blob, full.takenAt, uncertain);
+      await state.backend.upload(segs, full.name, photoBlob(full), full.takenAt, uncertain);
       await db.del('queue', it.id);
       const rec = { id: it.id, sid: it.sid, segs, name: full.name, takenAt: full.takenAt, doneAt: Date.now() };
       await db.put('history', rec);
@@ -151,12 +158,15 @@ export async function runSync() {
     } catch (e) {
       const full = await db.get('queue', it.id);
       if (full) { full.error = e.message; await db.put('queue', full); }
-      state.sync.error = e.status === 0 ? 'Connection lost. The rest will upload when you are back online.' : ('Some photos did not upload: ' + e.message);
-      if (e.status === 0) break;
+      const where = state.sync.step ? ` (while: ${state.sync.step})` : '';
+      state.sync.error = (e.status === 0 ? 'Connection problem: ' : 'Upload failed: ') + e.message + where;
+      console.error('Sync failed', e);
+      if (e.status === 0 || e.status === 401 || e.status === 403 || e.status === 404) break;
     }
     emit();
   }
-  state.sync.running = false;
+  state.sync.running = false; state.sync.step = '';
+  state.backend.onStep = null;
   await refreshQueue();
   if (!state.queue.length) localStorage.removeItem('bpp.syncRequested');
   pruneHistory();
