@@ -3,13 +3,13 @@
 // ============================================================
 export const APP_CONFIG = {
   // Step 3 of the guide: "Application (client) ID" from Microsoft Entra app registration
-  clientId: 'PASTE-YOUR-CLIENT-ID-HERE',
+  clientId: '81c42a71-2d8d-41bc-906d-66e9cd84a8dc',
 
   // Leave as is. "common" lets personal Microsoft accounts and work accounts sign in.
   authority: 'https://login.microsoftonline.com/common',
 
   // Step 2 of the guide: the link to the shared OneDrive folder "BPP Site Photos"
-  shareUrl: 'PASTE-YOUR-ONEDRIVE-FOLDER-LINK-HERE',
+  shareUrl: 'https://1drv.ms/f/c/64e9c7113f28a646/IgCfZv1GeC5ZTqYkEBeKjQqhAR6IndnPCIomqEFpMTFYcWg?email=kanapol.kae%40egat.co.th&e=YNVTMl',
 
   projectName: 'Burapa Power Plant',
 };
